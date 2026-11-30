@@ -1,6 +1,23 @@
+import os
+
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator
+from django.core.validators import FileExtensionValidator, MaxValueValidator
 from django.db import models
+
+
+IZINLI_UZANTILAR = ['pdf', 'docx', 'doc', 'zip', 'pptx', 'xlsx', 'txt']
+MAKS_DOSYA_BOYUTU = 10 * 1024 * 1024  # 10 MB
+
+
+def dosya_boyutu_kontrol(dosya):
+    if dosya.size > MAKS_DOSYA_BOYUTU:
+        raise ValidationError('Dosya boyutu en fazla 10 MB olabilir.')
+
+
+def teslim_dosya_yolu(instance, filename):
+    # media/teslimler/grup_1/gorev_3/v2_rapor.pdf
+    return (f'teslimler/grup_{instance.gorev.grup_id}/'
+            f'gorev_{instance.gorev_id}/v{instance.versiyon_no}_{filename}')
 
 
 class Kullanici(models.Model):
@@ -140,8 +157,13 @@ class Teslim(models.Model):
     gorev = models.ForeignKey(Gorev, on_delete=models.CASCADE, related_name='teslimler')
     # Her sürüm ayrı satırdır, eski sürümler silinmez
     versiyon_no = models.PositiveIntegerField(default=1)
-    # Dosya depolama kapsam dışı: yalnızca dosya adı tutulur
-    dosya_adi = models.CharField(max_length=255)
+    # Yüklenen dosya media/teslimler/ altına kaydedilir, tabloda yolu tutulur
+    dosya = models.FileField(
+        upload_to=teslim_dosya_yolu, db_column='dosya_yolu', max_length=500, default='',
+        validators=[FileExtensionValidator(IZINLI_UZANTILAR), dosya_boyutu_kontrol],
+    )
+    dosya_adi = models.CharField(max_length=255, blank=True)   # orijinal dosya adı
+    dosya_boyutu = models.PositiveIntegerField(default=0)      # bayt
     yuklenme_zamani = models.DateTimeField(auto_now_add=True)
     durum = models.CharField(max_length=20, choices=DURUMLAR, default='teslim_edildi')
 
@@ -150,6 +172,17 @@ class Teslim(models.Model):
         constraints = [
             models.UniqueConstraint(fields=['gorev', 'versiyon_no'], name='uniq_gorev_versiyon'),
         ]
+
+    def save(self, *args, **kwargs):
+        # Dosya adı ve boyutu yüklenen dosyadan otomatik doldurulur
+        if self.dosya and not self.dosya_adi:
+            self.dosya_adi = os.path.basename(self.dosya.name)
+        if self.dosya:
+            try:
+                self.dosya_boyutu = self.dosya.size
+            except (FileNotFoundError, ValueError):
+                pass
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f'{self.gorev} v{self.versiyon_no}'
