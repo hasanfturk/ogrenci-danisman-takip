@@ -1,0 +1,56 @@
+{% extends 'takip/base.html' %}
+
+{% block baslik %}Öğrenci Ana Sayfa{% endblock %}
+
+{% block icerik %}
+<h2>Hoş geldin, {{ kullanici.ad_soyad }}</h2>
+
+<div class="kart">
+    <h3>Grubum</h3>
+    {% if grup %}
+        <p><strong>{{ grup.proje_adi }}</strong></p>
+        <p>Danışman: {{ grup.danisman.ad_soyad|default:"Henüz atanmadı" }}</p>
+        <p>Üyeler:
+            {% for uye in grup.uyeler.all %}{{ uye.ogrenci.ad_soyad }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        </p>
+    {% else %}
+        <p>Henüz bir gruba üye değilsiniz.</p>
+    {% endif %}
+</div>
+
+<div class="kart">
+    <h3>Görevler</h3>
+    {% if gorevler %}
+        <table>
+            <tr><th>Başlık</th><th>Son teslim</th><th>Durum</th></tr>
+            {% for g in gorevler %}
+            <tr>
+                <td>{{ g.baslik }}</td>
+                <td>{{ g.son_teslim_tarihi|date:"d.m.Y H:i" }}</td>
+                <td><span class="durum">{{ g.get_durum_display }}</span></td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>Görev yok.</p>
+    {% endif %}
+</div>
+
+<div class="kart">
+    <h3>Görüşme taleplerim</h3>
+    {% if talepler %}
+        <table>
+            <tr><th>Konu</th><th>Tarih</th><th>Durum</th></tr>
+            {% for t in talepler %}
+            <tr>
+                <td>{{ t.konu }}</td>
+                <td>{{ t.slot.baslangic|date:"d.m.Y H:i" }}</td>
+                <td><span class="durum">{{ t.get_durum_display }}</span></td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>Görüşme talebi yok.</p>
+    {% endif %}
+</div>
+{% endblock %}

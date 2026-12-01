@@ -1,0 +1,42 @@
+{% extends 'takip/base.html' %}
+
+{% block baslik %}Danışman Ana Sayfa{% endblock %}
+
+{% block icerik %}
+<h2>Hoş geldiniz, {{ kullanici.ad_soyad }}</h2>
+
+<div class="kart">
+    <h3>Sorumlu olduğum gruplar</h3>
+    {% if gruplar %}
+        <table>
+            <tr><th>Proje</th><th>Üyeler</th></tr>
+            {% for grup in gruplar %}
+            <tr>
+                <td>{{ grup.proje_adi }}</td>
+                <td>{% for uye in grup.uyeler.all %}{{ uye.ogrenci.ad_soyad }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>Sorumlu olduğunuz grup yok.</p>
+    {% endif %}
+</div>
+
+<div class="kart">
+    <h3>Bekleyen görüşme talepleri</h3>
+    {% if bekleyen_talepler %}
+        <table>
+            <tr><th>Grup</th><th>Konu</th><th>Tarih</th></tr>
+            {% for t in bekleyen_talepler %}
+            <tr>
+                <td>{{ t.grup.proje_adi }}</td>
+                <td>{{ t.konu }}</td>
+                <td>{{ t.slot.baslangic|date:"d.m.Y H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>Bekleyen talep yok.</p>
+    {% endif %}
+</div>
+{% endblock %}

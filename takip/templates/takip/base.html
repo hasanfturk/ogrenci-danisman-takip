@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block baslik %}Öğrenci–Danışman Takip Sistemi{% endblock %}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f4f5f7; color: #222; }
+        header { background: #1f2937; color: #fff; padding: 12px 24px; display: flex;
+                 justify-content: space-between; align-items: center; }
+        header a, header button { color: #fff; background: none; border: none;
+                                  font-size: 14px; cursor: pointer; text-decoration: none; }
+        main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+        .kart { background: #fff; border: 1px solid #ddd; border-radius: 6px;
+                padding: 16px 20px; margin-bottom: 16px; }
+        .mesaj { padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; }
+        .mesaj.error { background: #fde8e8; color: #9b1c1c; }
+        .mesaj.success { background: #e6f4ea; color: #1e5631; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; font-size: 14px; }
+        input { width: 100%; padding: 8px; margin: 4px 0 12px; box-sizing: border-box; }
+        .buton { background: #2563eb; color: #fff; border: none; padding: 10px 16px;
+                 border-radius: 4px; cursor: pointer; }
+        .durum { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: #eef; }
+    </style>
+</head>
+<body>
+<header>
+    <strong>Öğrenci–Danışman Takip Sistemi</strong>
+    {% if kullanici %}
+        <span>
+            {{ kullanici.ad_soyad }} ({{ kullanici.get_rol_display }}) &nbsp;
+            <form method="post" action="{% url 'cikis' %}" style="display:inline">
+                {% csrf_token %}
+                <button type="submit">Çıkış</button>
+            </form>
+        </span>
+    {% endif %}
+</header>
+<main>
+    {% for mesaj in messages %}
+        <div class="mesaj {{ mesaj.tags }}">{{ mesaj }}</div>
+    {% endfor %}
+    {% block icerik %}{% endblock %}
+</main>
+</body>
+</html>
