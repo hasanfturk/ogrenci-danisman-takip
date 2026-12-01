@@ -10,19 +10,23 @@ from takip.yetki import sifre_belirle
 
 simdi = timezone.now()
 
-# Kullanıcılar
-dan, _ = Kullanici.objects.get_or_create(
-    eposta='mehmet@ornek.com',
-    defaults=dict(ad_soyad='Dr. Mehmet Yılmaz', sifre_hash='ornek_hash', rol='danisman'))
-ali, _ = Kullanici.objects.get_or_create(
-    eposta='ali@ornek.com',
-    defaults=dict(ad_soyad='Ali Demir', sifre_hash='ornek_hash', rol='ogrenci'))
-ayse, _ = Kullanici.objects.get_or_create(
-    eposta='ayse@ornek.com',
-    defaults=dict(ad_soyad='Ayşe Kaya', sifre_hash='ornek_hash', rol='ogrenci'))
 
-# Örnek kullanıcılara şifre ver (hash olarak saklanır)
-for k in (dan, ali, ayse):
+def kullanici(eposta, ad_soyad, rol):
+    k, _ = Kullanici.objects.get_or_create(
+        eposta=eposta, defaults=dict(ad_soyad=ad_soyad, sifre_hash='ornek_hash', rol=rol))
+    return k
+
+
+# Kullanıcılar
+dan = kullanici('mehmet@ornek.com', 'Dr. Mehmet Yılmaz', 'danisman')
+dan2 = kullanici('elif@ornek.com', 'Dr. Elif Şahin', 'danisman')
+ali = kullanici('ali@ornek.com', 'Ali Demir', 'ogrenci')
+ayse = kullanici('ayse@ornek.com', 'Ayşe Kaya', 'ogrenci')
+can = kullanici('can@ornek.com', 'Can Öztürk', 'ogrenci')         # grubu yok
+zeynep = kullanici('zeynep@ornek.com', 'Zeynep Arslan', 'ogrenci')  # grubu yok
+
+# Şifreler (hash olarak saklanır)
+for k in (dan, dan2, ali, ayse, can, zeynep):
     if not k.sifre_hash.startswith('pbkdf2_'):
         sifre_belirle(k, 'Sifre123')
         k.save()
@@ -52,7 +56,7 @@ if not MusaitlikSlotu.objects.exists():
     Teslim.objects.create(gorev=gorev, versiyon_no=2, durum='teslim_edildi')
     Bildirim.objects.create(alici=ali, mesaj='Görevinizde düzeltme istendi.')
 
-# Danışmanın onay bekleyen bir talebi olsun (danışman sayfasında görünsün)
+# Danışmanın onay bekleyen bir talebi
 if not GorusmeTalebi.objects.filter(durum='beklemede').exists():
     slot2 = MusaitlikSlotu.objects.create(
         danisman=dan, baslangic=simdi + timedelta(days=4),
@@ -79,5 +83,8 @@ try:
 except ValidationError as e:
     print('Beklenen hata (.exe reddedildi):', e.message_dict.get('dosya'))
 
-print('Örnek veri eklendi')
-print('Giriş bilgileri: mehmet@ornek.com / ali@ornek.com / ayse@ornek.com  -  şifre: Sifre123')
+print('Örnek veri hazır')
+print('Şifre (hepsi): Sifre123')
+print('Danışman: mehmet@ornek.com, elif@ornek.com')
+print('Gruplu öğrenci: ali@ornek.com, ayse@ornek.com')
+print('Grupsuz öğrenci: can@ornek.com, zeynep@ornek.com')

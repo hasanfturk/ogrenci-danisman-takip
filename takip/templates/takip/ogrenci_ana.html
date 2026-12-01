@@ -13,8 +13,10 @@
         <p>Üyeler:
             {% for uye in grup.uyeler.all %}{{ uye.ogrenci.ad_soyad }}{% if not forloop.last %}, {% endif %}{% endfor %}
         </p>
+        <a href="{% url 'grup_yonet' %}" class="buton" style="text-decoration:none; display:inline-block;">Grubu yönet</a>
     {% else %}
         <p>Henüz bir gruba üye değilsiniz.</p>
+        <a href="{% url 'grup_olustur' %}" class="buton" style="text-decoration:none; display:inline-block;">Grup oluştur</a>
     {% endif %}
 </div>
 

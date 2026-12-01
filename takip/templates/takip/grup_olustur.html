@@ -1,0 +1,21 @@
+{% extends 'takip/base.html' %}
+
+{% block baslik %}Grup Oluştur{% endblock %}
+
+{% block icerik %}
+<style>
+    .errorlist { color: #9b1c1c; margin: 0 0 8px; padding-left: 18px; font-size: 13px; }
+    select, textarea { width: 100%; padding: 8px; margin: 4px 0 12px; box-sizing: border-box; }
+</style>
+
+<div class="kart" style="max-width: 520px;">
+    <h2>Proje grubu oluştur</h2>
+    <p>Grubu oluşturduğunuzda otomatik olarak üyesi olursunuz. Bir grup en fazla 2 öğrenciden oluşur.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="buton">Oluştur</button>
+        <a href="{% url 'ogrenci_ana' %}" style="margin-left: 12px;">Vazgeç</a>
+    </form>
+</div>
+{% endblock %}
