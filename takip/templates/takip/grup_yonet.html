@@ -1,0 +1,56 @@
+{% extends 'takip/base.html' %}
+
+{% block baslik %}Grubum{% endblock %}
+
+{% block icerik %}
+<style>
+    .errorlist { color: #9b1c1c; margin: 0 0 8px; padding-left: 18px; font-size: 13px; }
+    select, textarea { width: 100%; padding: 8px; margin: 4px 0 12px; box-sizing: border-box; }
+</style>
+
+<p><a href="{% url 'ogrenci_ana' %}">&larr; Ana sayfa</a></p>
+
+<div class="kart">
+    <h2>{{ grup.proje_adi }}</h2>
+    {% if grup.aciklama %}<p>{{ grup.aciklama }}</p>{% endif %}
+    <p><strong>Danışman:</strong> {{ grup.danisman.ad_soyad|default:"Henüz seçilmedi" }}</p>
+    <p><strong>Oluşturulma:</strong> {{ grup.olusturma_tarihi|date:"d.m.Y H:i" }}</p>
+</div>
+
+<div class="kart">
+    <h3>Üyeler ({{ uyeler|length }}/2)</h3>
+    <table>
+        <tr><th>Ad soyad</th><th>E-posta</th><th>Katılma</th></tr>
+        {% for uye in uyeler %}
+        <tr>
+            <td>{{ uye.ogrenci.ad_soyad }}</td>
+            <td>{{ uye.ogrenci.eposta }}</td>
+            <td>{{ uye.katilma_tarihi|date:"d.m.Y" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% if uyeler|length < 2 %}
+        <h4>İkinci öğrenciyi ekle</h4>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="islem" value="uye_ekle">
+            {{ uye_form.as_p }}
+            <button type="submit" class="buton">Ekle</button>
+        </form>
+    {% else %}
+        <p>Grup dolu (en fazla 2 öğrenci).</p>
+        {% if uye_form.errors %}{{ uye_form.eposta.errors }}{% endif %}
+    {% endif %}
+</div>
+
+<div class="kart">
+    <h3>Danışman {% if grup.danisman %}değiştir{% else %}seç{% endif %}</h3>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="islem" value="danisman_sec">
+        {{ danisman_form.as_p }}
+        <button type="submit" class="buton">Kaydet</button>
+    </form>
+</div>
+{% endblock %}
