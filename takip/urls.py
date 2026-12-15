@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import views, views_gorusme
 
 urlpatterns = [
     path('', views.ana_sayfa, name='ana_sayfa'),
@@ -10,4 +10,11 @@ urlpatterns = [
     path('danisman/', views.danisman_ana, name='danisman_ana'),
     path('grup/', views.grup_yonet, name='grup_yonet'),
     path('grup/olustur/', views.grup_olustur, name='grup_olustur'),
+
+    # Görüşme planlama (SVT-1, SVT-2)
+    path('danisman/slotlar/', views_gorusme.slotlar, name='slotlar'),
+    path('danisman/slotlar/<int:slot_id>/iptal/', views_gorusme.slot_iptal, name='slot_iptal'),
+    path('danisman/talepler/<int:talep_id>/onayla/', views_gorusme.talep_onayla, name='talep_onayla'),
+    path('danisman/talepler/<int:talep_id>/reddet/', views_gorusme.talep_reddet, name='talep_reddet'),
+    path('gorusme/talep/', views_gorusme.gorusme_talep, name='gorusme_talep'),
 ]

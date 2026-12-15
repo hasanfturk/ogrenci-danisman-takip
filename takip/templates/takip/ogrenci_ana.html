@@ -42,17 +42,38 @@
     <h3>Görüşme taleplerim</h3>
     {% if talepler %}
         <table>
-            <tr><th>Konu</th><th>Tarih</th><th>Durum</th></tr>
+            <tr><th>Konu</th><th>Tarih</th><th>Durum</th><th>Not</th></tr>
             {% for t in talepler %}
             <tr>
                 <td>{{ t.konu }}</td>
                 <td>{{ t.slot.baslangic|date:"d.m.Y H:i" }}</td>
                 <td><span class="durum">{{ t.get_durum_display }}</span></td>
+                <td>{{ t.ret_gerekcesi|default:"" }}</td>
             </tr>
             {% endfor %}
         </table>
     {% else %}
         <p>Görüşme talebi yok.</p>
     {% endif %}
+    {% if grup %}
+        <p style="margin-top:12px">
+            <a href="{% url 'gorusme_talep' %}" class="buton" style="text-decoration:none; display:inline-block;">Görüşme talep et</a>
+        </p>
+    {% endif %}
+</div>
+
+<div class="kart">
+    <h3>Son bildirimler</h3>
+    {% with bildirimler=kullanici.bildirimler.all|dictsortreversed:"olusturma_zamani"|slice:":5" %}
+        {% if bildirimler %}
+            <ul>
+                {% for b in bildirimler %}
+                <li>{{ b.mesaj }} <small>({{ b.olusturma_zamani|date:"d.m.Y H:i" }})</small></li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Bildirim yok.</p>
+        {% endif %}
+    {% endwith %}
 </div>
 {% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'takip/base.html' %}
+
+{% block baslik %}Müsaitlik Saatlerim{% endblock %}
+
+{% block icerik %}
+<style>
+    .errorlist { color: #9b1c1c; margin: 0 0 8px; padding-left: 18px; font-size: 13px; }
+    .kucuk-buton { background: none; border: 1px solid #9b1c1c; color: #9b1c1c;
+                   padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+</style>
+
+<p><a href="{% url 'danisman_ana' %}">&larr; Ana sayfa</a></p>
+
+<div class="kart" style="max-width: 520px;">
+    <h2>Müsaitlik saati ekle</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.as_p }}
+        <button type="submit" class="buton">Ekle</button>
+    </form>
+</div>
+
+<div class="kart">
+    <h3>Müsaitlik saatlerim</h3>
+    {% if slotlar %}
+        <table>
+            <tr><th>Tarih</th><th>Saat</th><th>Durum</th><th></th></tr>
+            {% for s in slotlar %}
+            <tr>
+                <td>{{ s.baslangic|date:"d.m.Y" }}</td>
+                <td>{{ s.baslangic|date:"H:i" }} – {{ s.bitis|date:"H:i" }}</td>
+                <td><span class="durum">{{ s.get_durum_display }}</span></td>
+                <td>
+                    {% if s.durum == 'bos' %}
+                    <form method="post" action="{% url 'slot_iptal' s.slot_id %}" style="display:inline">
+                        {% csrf_token %}
+                        <button type="submit" class="kucuk-buton">İptal et</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>Henüz müsaitlik saati eklemediniz.</p>
+    {% endif %}
+</div>
+{% endblock %}

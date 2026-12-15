@@ -1,0 +1,27 @@
+    {% extends 'takip/base.html' %}
+
+{% block baslik %}Görüşme Talebi{% endblock %}
+
+{% block icerik %}
+<style>
+    .errorlist { color: #9b1c1c; margin: 0 0 8px; padding-left: 18px; font-size: 13px; }
+    select { width: 100%; padding: 8px; margin: 4px 0 12px; box-sizing: border-box; }
+</style>
+
+<p><a href="{% url 'ogrenci_ana' %}">&larr; Ana sayfa</a></p>
+
+<div class="kart" style="max-width: 520px;">
+    <h2>Görüşme talebi oluştur</h2>
+    <p>Danışman: <strong>{{ grup.danisman.ad_soyad }}</strong></p>
+
+    {% if form.fields.slot.queryset.exists %}
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="buton">Talep gönder</button>
+        </form>
+    {% else %}
+        <p>Danışmanınızın şu anda boş müsaitlik saati yok. Daha sonra tekrar bakın.</p>
+    {% endif %}
+</div>
+{% endblock %}

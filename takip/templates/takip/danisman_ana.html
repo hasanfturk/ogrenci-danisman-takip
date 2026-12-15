@@ -3,7 +3,16 @@
 {% block baslik %}Danışman Ana Sayfa{% endblock %}
 
 {% block icerik %}
+<style>
+    .satir-form { display: flex; gap: 6px; align-items: center; }
+    .satir-form input { margin: 0; padding: 6px; font-size: 13px; }
+    .onay { background: #1e7a3a; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+    .ret { background: #9b1c1c; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+</style>
+
 <h2>Hoş geldiniz, {{ kullanici.ad_soyad }}</h2>
+
+<p><a href="{% url 'slotlar' %}" class="buton" style="text-decoration:none; display:inline-block;">Müsaitlik saatlerim</a></p>
 
 <div class="kart">
     <h3>Sorumlu olduğum gruplar</h3>
@@ -26,17 +35,43 @@
     <h3>Bekleyen görüşme talepleri</h3>
     {% if bekleyen_talepler %}
         <table>
-            <tr><th>Grup</th><th>Konu</th><th>Tarih</th></tr>
+            <tr><th>Grup</th><th>Konu</th><th>Tarih</th><th>İşlem</th></tr>
             {% for t in bekleyen_talepler %}
             <tr>
                 <td>{{ t.grup.proje_adi }}</td>
                 <td>{{ t.konu }}</td>
                 <td>{{ t.slot.baslangic|date:"d.m.Y H:i" }}</td>
+                <td>
+                    <form method="post" action="{% url 'talep_onayla' t.talep_id %}" style="margin-bottom:6px">
+                        {% csrf_token %}
+                        <button type="submit" class="onay">Onayla</button>
+                    </form>
+                    <form method="post" action="{% url 'talep_reddet' t.talep_id %}" class="satir-form">
+                        {% csrf_token %}
+                        <input type="text" name="gerekce" placeholder="Ret gerekçesi" required>
+                        <button type="submit" class="ret">Reddet</button>
+                    </form>
+                </td>
             </tr>
             {% endfor %}
         </table>
     {% else %}
         <p>Bekleyen talep yok.</p>
     {% endif %}
+</div>
+
+<div class="kart">
+    <h3>Son bildirimler</h3>
+    {% with bildirimler=kullanici.bildirimler.all|dictsortreversed:"olusturma_zamani"|slice:":5" %}
+        {% if bildirimler %}
+            <ul>
+                {% for b in bildirimler %}
+                <li>{{ b.mesaj }} <small>({{ b.olusturma_zamani|date:"d.m.Y H:i" }})</small></li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Bildirim yok.</p>
+        {% endif %}
+    {% endwith %}
 </div>
 {% endblock %}
