@@ -9,6 +9,9 @@
     .gecikmis { font-size: 12px; padding: 2px 8px; border-radius: 10px;
                 background: #fde8e8; color: #9b1c1c; margin-left: 4px; }
     .geri-bildirim { font-size: 13px; background: #f7f7f9; padding: 6px 10px; border-radius: 4px; margin-top: 4px; }
+    textarea { width: 100%; padding: 8px; margin: 4px 0 12px; box-sizing: border-box; }
+    .karar label { margin-right: 16px; font-size: 14px; }
+    .karar input { width: auto; margin: 0 4px 0 0; }
 </style>
 
 <p>
@@ -44,6 +47,28 @@
 <div class="kart"><p>Bu görev onaylandı, yeni teslim yapılamaz.</p></div>
 {% endif %}
 
+{% with son=teslimler.0 %}
+{% if kullanici.rol == 'danisman' and son and son.durum == 'teslim_edildi' and gorev.durum == 'teslim_edildi' %}
+<div class="kart" style="max-width: 520px;">
+    <h3>Sürüm {{ son.versiyon_no }} değerlendirmesi</h3>
+    <p><a href="{% url 'teslim_indir' son.teslim_id %}">{{ son.dosya_adi }}</a> dosyasını indirip inceleyin.</p>
+    <form method="post" action="{% url 'teslim_degerlendir' son.teslim_id %}">
+        {% csrf_token %}
+        <p class="karar">
+            <strong>Karar:</strong><br>
+            <label><input type="radio" name="karar" value="onay" required> Onayla</label>
+            <label><input type="radio" name="karar" value="duzeltme"> Düzeltme iste</label>
+        </p>
+        <label for="not_degeri">Not (0–100, isteğe bağlı)</label>
+        <input type="number" id="not_degeri" name="not_degeri" min="0" max="100">
+        <label for="yorum">Yorum (düzeltme istenirken zorunlu)</label>
+        <textarea id="yorum" name="yorum" rows="3"></textarea>
+        <button type="submit" class="buton">Kaydet</button>
+    </form>
+</div>
+{% endif %}
+{% endwith %}
+
 <div class="kart">
     <h3>Teslimler</h3>
     {% if teslimler %}
@@ -58,6 +83,7 @@
                         <div class="geri-bildirim">
                             <strong>{{ gb.get_karar_display }}</strong>{% if gb.not_degeri is not None %} · Not: {{ gb.not_degeri }}{% endif %}
                             {% if gb.yorum %}<br>{{ gb.yorum }}{% endif %}
+                            <br><small>{{ gb.olusturma_zamani|date:"d.m.Y H:i" }}</small>
                         </div>
                     {% endfor %}
                 </td>
