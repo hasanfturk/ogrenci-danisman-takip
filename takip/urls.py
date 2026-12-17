@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, views_gorev, views_gorusme, views_iptal
+from . import views, views_gorev, views_gorusme, views_iptal, views_teslim
 
 urlpatterns = [
     path('', views.ana_sayfa, name='ana_sayfa'),
@@ -24,4 +24,8 @@ urlpatterns = [
     # Görev atama ve takip (SVT-10)
     path('danisman/gorevler/', views_gorev.gorevler, name='gorevler'),
     path('danisman/gorevler/yeni/', views_gorev.gorev_olustur, name='gorev_olustur'),
+
+    # Teslim (SVT-11)
+    path('gorev/<int:gorev_id>/', views_teslim.gorev_detay, name='gorev_detay'),
+    path('teslim/<int:teslim_id>/indir/', views_teslim.teslim_indir, name='teslim_indir'),
 ]

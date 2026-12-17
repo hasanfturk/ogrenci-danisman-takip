@@ -1,0 +1,74 @@
+{% extends 'takip/base.html' %}
+
+{% block baslik %}{{ gorev.baslik }}{% endblock %}
+
+{% block icerik %}
+<style>
+    .errorlist { color: #9b1c1c; margin: 0 0 8px; padding-left: 18px; font-size: 13px; }
+    .helptext { font-size: 12px; color: #555; }
+    .gecikmis { font-size: 12px; padding: 2px 8px; border-radius: 10px;
+                background: #fde8e8; color: #9b1c1c; margin-left: 4px; }
+    .geri-bildirim { font-size: 13px; background: #f7f7f9; padding: 6px 10px; border-radius: 4px; margin-top: 4px; }
+</style>
+
+<p>
+    {% if kullanici.rol == 'danisman' %}
+        <a href="{% url 'gorevler' %}">&larr; Görevler</a>
+    {% else %}
+        <a href="{% url 'ogrenci_ana' %}">&larr; Ana sayfa</a>
+    {% endif %}
+</p>
+
+<div class="kart">
+    <h2>{{ gorev.baslik }}</h2>
+    <p><strong>Grup:</strong> {{ gorev.grup.proje_adi }}</p>
+    <p><strong>Son teslim:</strong> {{ gorev.son_teslim_tarihi|date:"d.m.Y H:i" }}
+        {% if gorev.son_teslim_tarihi < simdi and gorev.durum != 'onaylandi' %}<span class="gecikmis">Gecikmiş</span>{% endif %}
+    </p>
+    <p><strong>Durum:</strong> <span class="durum">{{ gorev.get_durum_display }}</span></p>
+    {% if gorev.aciklama %}<p>{{ gorev.aciklama|linebreaksbr }}</p>{% endif %}
+</div>
+
+{% if teslim_edilebilir %}
+<div class="kart" style="max-width: 520px;">
+    <h3>{% if gorev.durum == 'duzeltme_istendi' %}Düzeltilmiş sürümü yükle{% else %}Teslim yap{% endif %}</h3>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="buton">Yükle</button>
+    </form>
+</div>
+{% elif kullanici.rol == 'ogrenci' and gorev.durum == 'teslim_edildi' %}
+<div class="kart"><p>Teslim danışman tarafından inceleniyor.</p></div>
+{% elif kullanici.rol == 'ogrenci' and gorev.durum == 'onaylandi' %}
+<div class="kart"><p>Bu görev onaylandı, yeni teslim yapılamaz.</p></div>
+{% endif %}
+
+<div class="kart">
+    <h3>Teslimler</h3>
+    {% if teslimler %}
+        <table>
+            <tr><th>Sürüm</th><th>Dosya</th><th>Boyut</th><th>Yüklenme</th><th>Durum</th></tr>
+            {% for t in teslimler %}
+            <tr>
+                <td>v{{ t.versiyon_no }}</td>
+                <td>
+                    {% if t.dosya %}<a href="{% url 'teslim_indir' t.teslim_id %}">{{ t.dosya_adi }}</a>{% else %}{{ t.dosya_adi }}{% endif %}
+                    {% for gb in t.geri_bildirimler.all %}
+                        <div class="geri-bildirim">
+                            <strong>{{ gb.get_karar_display }}</strong>{% if gb.not_degeri is not None %} · Not: {{ gb.not_degeri }}{% endif %}
+                            {% if gb.yorum %}<br>{{ gb.yorum }}{% endif %}
+                        </div>
+                    {% endfor %}
+                </td>
+                <td>{{ t.dosya_boyutu|filesizeformat }}</td>
+                <td>{{ t.yuklenme_zamani|date:"d.m.Y H:i" }}</td>
+                <td><span class="durum">{{ t.get_durum_display }}</span></td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>Henüz teslim yapılmadı.</p>
+    {% endif %}
+</div>
+{% endblock %}

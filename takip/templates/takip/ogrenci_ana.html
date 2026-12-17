@@ -32,7 +32,7 @@
             <tr><th>Başlık</th><th>Son teslim</th><th>Durum</th></tr>
             {% for g in gorevler %}
             <tr>
-                <td>{{ g.baslik }}</td>
+                <td><a href="{% url 'gorev_detay' g.gorev_id %}">{{ g.baslik }}</a></td>
                 <td>{{ g.son_teslim_tarihi|date:"d.m.Y H:i" }}</td>
                 <td><span class="durum">{{ g.get_durum_display }}</span></td>
             </tr>

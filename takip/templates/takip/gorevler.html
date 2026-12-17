@@ -31,7 +31,7 @@
             {% for g in gorevler %}
             <tr>
                 <td>{{ g.grup.proje_adi }}</td>
-                <td>{{ g.baslik }}</td>
+                <td><a href="{% url 'gorev_detay' g.gorev_id %}">{{ g.baslik }}</a></td>
                 <td>{{ g.son_teslim_tarihi|date:"d.m.Y H:i" }}</td>
                 <td>
                     <span class="durum">{{ g.get_durum_display }}</span>
