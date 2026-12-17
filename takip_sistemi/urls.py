@@ -1,5 +1,3 @@
-from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
@@ -8,6 +6,5 @@ urlpatterns = [
     path('', include('takip.urls')),
 ]
 
-# Geliştirme ortamında yüklenen dosyaları sun
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Yüklenen dosyalar /media/ adresinden doğrudan sunulmaz.
+# Dosyalar yalnızca yetki kontrolü yapan teslim/<id>/indir/ adresinden indirilebilir (SVT-5, SVT-11).
