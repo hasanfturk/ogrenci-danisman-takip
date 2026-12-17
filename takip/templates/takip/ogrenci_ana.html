@@ -3,6 +3,11 @@
 {% block baslik %}Öğrenci Ana Sayfa{% endblock %}
 
 {% block icerik %}
+<style>
+    .iptal { background: none; border: 1px solid #9b1c1c; color: #9b1c1c;
+             padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+</style>
+
 <h2>Hoş geldin, {{ kullanici.ad_soyad }}</h2>
 
 <div class="kart">
@@ -42,16 +47,25 @@
     <h3>Görüşme taleplerim</h3>
     {% if talepler %}
         <table>
-            <tr><th>Konu</th><th>Tarih</th><th>Durum</th><th>Not</th></tr>
+            <tr><th>Konu</th><th>Tarih</th><th>Durum</th><th>Not</th><th></th></tr>
             {% for t in talepler %}
             <tr>
                 <td>{{ t.konu }}</td>
                 <td>{{ t.slot.baslangic|date:"d.m.Y H:i" }}</td>
                 <td><span class="durum">{{ t.get_durum_display }}</span></td>
                 <td>{{ t.ret_gerekcesi|default:"" }}</td>
+                <td>
+                    {% if t.durum == 'beklemede' or t.durum == 'onaylandi' %}
+                    <form method="post" action="{% url 'talep_iptal' t.talep_id %}" style="display:inline">
+                        {% csrf_token %}
+                        <button type="submit" class="iptal">İptal et</button>
+                    </form>
+                    {% endif %}
+                </td>
             </tr>
             {% endfor %}
         </table>
+        <p style="font-size:13px; color:#555;">Görüşmeye 24 saatten az kalan talepler iptal edilemez.</p>
     {% else %}
         <p>Görüşme talebi yok.</p>
     {% endif %}
