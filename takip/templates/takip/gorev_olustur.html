@@ -1,0 +1,25 @@
+{% extends 'takip/base.html' %}
+
+{% block baslik %}Yeni Görev{% endblock %}
+
+{% block icerik %}
+<style>
+    .errorlist { color: #9b1c1c; margin: 0 0 8px; padding-left: 18px; font-size: 13px; }
+    select, textarea { width: 100%; padding: 8px; margin: 4px 0 12px; box-sizing: border-box; }
+</style>
+
+<p><a href="{% url 'gorevler' %}">&larr; Görevler</a></p>
+
+<div class="kart" style="max-width: 520px;">
+    <h2>Yeni görev ata</h2>
+    {% if form.fields.grup.queryset.exists %}
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="buton">Görevi ata</button>
+        </form>
+    {% else %}
+        <p>Danışmanı olduğunuz bir grup olmadığı için görev atayamazsınız.</p>
+    {% endif %}
+</div>
+{% endblock %}

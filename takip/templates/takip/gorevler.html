@@ -1,0 +1,49 @@
+{% extends 'takip/base.html' %}
+
+{% block baslik %}Görevler{% endblock %}
+
+{% block icerik %}
+<style>
+    .filtre a { margin-right: 10px; font-size: 14px; }
+    .filtre a.secili { font-weight: bold; text-decoration: none; color: #222; }
+    .gecikmis { font-size: 12px; padding: 2px 8px; border-radius: 10px;
+                background: #fde8e8; color: #9b1c1c; margin-left: 4px; }
+</style>
+
+<p><a href="{% url 'danisman_ana' %}">&larr; Ana sayfa</a></p>
+
+<div class="kart">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0;">Görevler</h2>
+        <a href="{% url 'gorev_olustur' %}" class="buton" style="text-decoration:none;">Yeni görev</a>
+    </div>
+
+    <p class="filtre" style="margin-top:16px;">
+        <a href="{% url 'gorevler' %}" {% if not secili_durum %}class="secili"{% endif %}>Tümü</a>
+        {% for kod, ad in durumlar %}
+            <a href="?durum={{ kod }}" {% if secili_durum == kod %}class="secili"{% endif %}>{{ ad }}</a>
+        {% endfor %}
+    </p>
+
+    {% if gorevler %}
+        <table>
+            <tr><th>Grup</th><th>Başlık</th><th>Son teslim</th><th>Durum</th></tr>
+            {% for g in gorevler %}
+            <tr>
+                <td>{{ g.grup.proje_adi }}</td>
+                <td>{{ g.baslik }}</td>
+                <td>{{ g.son_teslim_tarihi|date:"d.m.Y H:i" }}</td>
+                <td>
+                    <span class="durum">{{ g.get_durum_display }}</span>
+                    {% if g.son_teslim_tarihi < simdi and g.durum != 'onaylandi' %}
+                        <span class="gecikmis">Gecikmiş</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>Bu filtrede görev yok.</p>
+    {% endif %}
+</div>
+{% endblock %}

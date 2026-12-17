@@ -12,7 +12,10 @@
 
 <h2>Hoş geldiniz, {{ kullanici.ad_soyad }}</h2>
 
-<p><a href="{% url 'slotlar' %}" class="buton" style="text-decoration:none; display:inline-block;">Müsaitlik saatlerim</a></p>
+<p>
+    <a href="{% url 'slotlar' %}" class="buton" style="text-decoration:none; display:inline-block;">Müsaitlik saatlerim</a>
+    <a href="{% url 'gorevler' %}" class="buton" style="text-decoration:none; display:inline-block; margin-left:8px;">Görevler</a>
+</p>
 
 <div class="kart">
     <h3>Sorumlu olduğum gruplar</h3>
