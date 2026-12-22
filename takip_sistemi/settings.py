@@ -77,7 +77,7 @@ DATABASES = {
     'default': {
         'ENGINE': 'mssql',
         'NAME': 'OgrenciDanismanTakip',
-        'HOST': r'.\SQLEXPRESS',
+        'HOST': r'.\SQLEXPRESS01',
         'OPTIONS': {
             'driver': 'ODBC Driver 18 for SQL Server',
             'extra_params': 'TrustServerCertificate=yes',
